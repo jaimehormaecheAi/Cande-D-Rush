@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/png" href="icono.png" />
+<link rel="apple-touch-icon" href="icono.png" />
+<meta name="apple-mobile-web-app-title" content="Cande D-Rush" />
+<title>Cande D-Rush</title>
+<meta name="description" content="Di todas las palabras antes de que el reloj llegue a cero." />
+<meta property="og:title" content="Cande D-Rush" />
+<meta property="og:description" content="Di todas las palabras antes de que el reloj llegue a cero." />
+<meta property="og:url" content="https://jaimehormaecheai.github.io/Cande-D-Quiz/cande-d-rush/" />
+<meta property="og:image" content="https://jaimehormaecheai.github.io/Cande-D-Quiz/cande-d-rush/icono.png" />
+<style>
+  :root{
+    --bg:#211b0b; --bg2:#43370f; --panel:#302811; --panel2:#43381a;
+    --ink:#fdf6dc; --muted:#d8c68c; --amber:#f3d267; --amber-ink:#3b2d05; --strong:#ffe28a;
+    --line:rgba(255,236,170,.18); --good:#f0c948; --bad:#ff9d6e;
+    --shadow:0 10px 30px rgba(18,13,0,.4);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#fffbea; --bg2:#fcecaa; --panel:#fffef8; --panel2:#fdf3cd;
+      --ink:#46390f; --muted:#77652c; --amber:#f7d768; --amber-ink:#453506; --strong:#8a6400;
+      --line:rgba(150,115,10,.2); --good:#c79a12; --bad:#b04a1c; --shadow:0 10px 26px rgba(150,115,20,.15);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background:radial-gradient(120% 90% at 50% 0%, var(--bg2) 0%, var(--bg) 60%);
+    color:var(--ink); min-height:100dvh;
+    padding:16px 14px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:680px;margin:0 auto}
+  h1.logo{font-size:clamp(2rem,8vw,3.2rem);font-weight:900;letter-spacing:.5px;margin:.2em 0 0;text-align:center;line-height:1.02}
+  h1.logo .q{color:var(--amber)}
+  .tagline{text-align:center;color:var(--muted);margin:.45em 0 1.1em;font-size:1rem}
+  h2.sec{font-size:1.05rem;font-weight:800;margin:1.4em 0 .55em;display:flex;align-items:center;gap:.5em}
+  h2.sec .hint{font-weight:500;color:var(--muted);font-size:.85rem}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+  button{font:inherit;cursor:pointer;border:none;color:inherit;background:none}
+  button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .modeRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modeCard{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px 12px;text-align:center;min-height:118px;transition:border-color .15s, transform .1s}
+  .modeCard .big{font-size:2.4rem;line-height:1}
+  .modeCard .name{font-size:1.35rem;font-weight:900;margin-top:.25em}
+  .modeCard .desc{color:var(--muted);font-size:.88rem;margin-top:.3em;line-height:1.35}
+  .modeCard.on{border-color:var(--amber);background:var(--panel2)}
+  .modeCard:active{transform:scale(.98)}
+  .playerRow{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  .emojiBtn{font-size:1.7rem;width:56px;height:56px;flex:0 0 56px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+  .playerRow input{flex:1;min-width:0;height:56px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;padding:0 14px}
+  .delBtn{width:44px;height:56px;flex:0 0 44px;border-radius:16px;background:transparent;border:1px solid var(--line);color:var(--muted);font-size:1.15rem}
+  .addBtn{width:100%;padding:14px;border-radius:16px;border:2px dashed var(--line);color:var(--muted);font-weight:800;font-size:1rem;min-height:52px}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{padding:11px 15px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:700;font-size:.98rem;min-height:46px;transition:all .12s}
+  .chip.on{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
+  .chip.off{opacity:.45}
+  .chip .dots{color:inherit;opacity:.75;font-size:.8em;letter-spacing:1px}
+  .stepper{display:flex;align-items:center;gap:14px}
+  .stepper .val{font-size:1.5rem;font-weight:900;min-width:104px;text-align:center}
+  .stepBtn{width:52px;height:52px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);font-size:1.5rem;font-weight:900}
+  .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){.twoCol{grid-template-columns:1fr}}
+  .settingLabel{font-weight:800;margin-bottom:10px}
+  .startBtn{width:100%;margin-top:26px;background:var(--amber);color:var(--amber-ink);font-size:1.45rem;font-weight:900;padding:20px;border-radius:20px;box-shadow:var(--shadow);min-height:68px}
+  .startBtn:active{transform:scale(.985)}
+  .warn{color:var(--bad);font-weight:700;text-align:center;margin-top:12px;min-height:1.2em}
+  details.rules{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 18px}
+  details.rules summary{font-weight:900;padding:14px 0;cursor:pointer;font-size:1.05rem;min-height:48px}
+  details.rules li{margin:.45em 0;line-height:1.45}
+  details.rules ul{padding-left:1.2em}
+  /* Game */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:800;font-size:.95rem;min-height:42px}
+  .passCard{text-align:center;padding:38px 20px}
+  .passCard .who{font-size:clamp(1.9rem,7vw,2.7rem);font-weight:900;margin:.25em 0}
+  .passCard .emoji{font-size:4.2rem;line-height:1.1}
+  .passCard p{color:var(--muted);line-height:1.5}
+  .bigBtn{width:100%;background:var(--amber);color:var(--amber-ink);font-size:1.3rem;font-weight:900;padding:19px;border-radius:20px;margin-top:18px;min-height:64px;box-shadow:var(--shadow)}
+  .bigBtn:disabled{opacity:.4;cursor:not-allowed}
+  .bigBtn:active:not(:disabled){transform:scale(.985)}
+  .ghostBtn{width:100%;background:transparent;border:2px solid var(--line);color:var(--ink);font-size:1.05rem;font-weight:800;padding:15px;border-radius:18px;margin-top:12px;min-height:54px}
+  .timerWrap{height:16px;border-radius:999px;background:var(--panel);border:1px solid var(--line);overflow:hidden;margin:6px 0 14px}
+  .timerBar{height:100%;background:var(--amber);border-radius:999px;transition:width .1s linear}
+  .timerBar.low{background:var(--bad)}
+  .qMeta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .qText{font-size:clamp(1.45rem,5.6vw,2.05rem);font-weight:900;line-height:1.28;margin:.55em 0 .8em}
+  .opts{display:grid;gap:12px}
+  .opt{display:flex;align-items:center;gap:14px;text-align:left;padding:17px 16px;border-radius:18px;color:#fff;font-size:1.16rem;font-weight:800;min-height:68px;box-shadow:var(--shadow);line-height:1.3}
+  .opt .letter{flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:900}
+  .opt:active{transform:scale(.985)}
+  .saved{text-align:center;padding:70px 20px}
+  .saved .emoji{font-size:4rem}
+  .saved h2{font-size:2rem;margin:.3em 0}
+  .correctBanner{background:var(--panel2);border:2px solid var(--good);border-radius:20px;padding:18px;text-align:center;margin-bottom:16px}
+  .correctBanner .lbl{color:var(--muted);font-weight:800;font-size:.9rem;text-transform:uppercase;letter-spacing:1px}
+  .correctBanner .ans{font-size:1.6rem;font-weight:900;margin-top:.2em}
+  .resultRow{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+  .resultRow .emoji{font-size:2rem;line-height:1.15}
+  .resultRow .main{flex:1;min-width:0}
+  .resultRow .name{font-weight:900;font-size:1.1rem}
+  .resultRow .detail{color:var(--muted);line-height:1.45;font-size:.97rem}
+  .resultRow .detail b{color:var(--ink)}
+  .resultRow .pts{font-weight:900;font-size:1.15rem;text-align:right;white-space:nowrap}
+  .ok{color:var(--good)} .ko{color:var(--bad)}
+  .punish{margin-top:6px;font-weight:800;color:var(--amber)}
+  .rewardBox{background:var(--panel);border:2px solid var(--amber);border-radius:20px;padding:18px;margin:16px 0}
+  .rewardBox h3{margin:.1em 0 .5em;font-size:1.25rem}
+  .targetGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:12px 0}
+  .targetBtn{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:14px 8px;font-weight:800;font-size:1.02rem;min-height:58px}
+  .targetBtn.sel{border-color:var(--amber)}
+  table.score{width:100%;border-collapse:collapse;font-size:.98rem}
+  table.score th,table.score td{padding:10px 6px;text-align:center;border-bottom:1px solid var(--line)}
+  table.score th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}
+  table.score td:first-child,table.score th:first-child{text-align:left;font-weight:800}
+  .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin:20px 0 8px}
+  .pod{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 8px;text-align:center}
+  .pod .emoji{font-size:2.6rem}
+  .pod .name{font-weight:900;word-break:break-word}
+  .pod .pts{color:var(--amber);font-weight:900;font-size:1.2rem}
+  .pod.first{border-color:var(--amber);padding-top:26px;padding-bottom:26px}
+  .pod.first .emoji{font-size:3.4rem}
+  .badgeRow{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  .badge{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:700;font-size:.93rem}
+  .center{text-align:center}
+  .muted{color:var(--muted)}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:14px;padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .sheet{background:var(--panel);color:var(--ink);border-radius:22px;padding:20px;width:100%;max-width:640px;max-height:86dvh;overflow:auto}
+  .sheet h3{margin:.1em 0 .7em;font-size:1.3rem}
+  /* Online */
+  .codeBig{font-size:clamp(2.8rem,15vw,4.4rem);font-weight:900;letter-spacing:.16em;margin:.05em 0 .1em .16em;line-height:1.1;color:var(--amber)}
+  .qrBox{background:#fff;border-radius:18px;padding:12px;width:min(220px,62vw);margin:12px auto}
+  .qrBox svg{display:block;width:100%;height:auto}
+  .field{width:100%;height:60px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-size:1.5rem;font-weight:900;letter-spacing:.3em;text-align:center;text-transform:uppercase}
+  .field::placeholder{color:var(--muted);opacity:.6}
+  .who1{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);font-weight:800;font-size:1.08rem}
+  .who1:last-child{border-bottom:none}
+  .who1 .e{font-size:1.7rem} .who1 .n{flex:1;min-width:0;overflow-wrap:anywhere}
+  .who1 .tag{color:var(--muted);font-size:.85rem;font-weight:700}
+  .who1.offl{opacity:.5}
+  .countNum{font-size:6rem;font-weight:900;color:var(--amber);line-height:1.1}
+  .note{color:var(--muted);text-align:center;line-height:1.5;margin:14px 0 0}
+  .forYou{background:var(--panel2);border:2px solid var(--amber);border-radius:20px;padding:16px;text-align:center;font-weight:900;font-size:1.25rem;margin-bottom:14px;line-height:1.4}
+  .sentRow{background:var(--panel2);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-weight:700;line-height:1.4}
+  .opts.view .opt{cursor:default}
+  .connBar{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--bad);color:#2b0505;font-weight:800;text-align:center;padding:8px}
+  .connBar[hidden]{display:none}
+  /* Cande D-Rush */
+  html,body{overflow-x:clip} button{touch-action:manipulation}
+  h1.logo .q{color:var(--strong)} .punish{color:var(--strong)} .pod .pts{color:var(--strong)}
+  .setRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .setRow:last-child{border-bottom:none}
+  .setRow .txt{min-width:0;flex:1} .setRow .txt b{display:block} .setRow .txt span{color:var(--muted);font-size:.86rem;line-height:1.35;display:block}
+  .stepper{gap:6px} .stepBtn{width:44px;height:44px;border-radius:14px} .stepper .val{min-width:50px;font-size:1.1rem} .stepBtn:disabled{opacity:.35}
+  .sw{flex:0 0 58px;width:58px;height:34px;border-radius:99px;background:var(--panel2);border:2px solid var(--line);padding:3px;transition:background .15s}
+  .sw i{display:block;width:24px;height:24px;border-radius:50%;background:var(--muted);transition:transform .15s}
+  .sw.on{background:var(--amber);border-color:var(--amber)} .sw.on i{transform:translateX(24px);background:var(--amber-ink)}
+  details.rules{margin-top:12px} details.rules summary small{display:block;font-weight:500;color:var(--muted);font-size:.86rem;margin-top:2px}
+  details.rules .in{padding-bottom:16px}
+  .chips.two{margin-bottom:12px} .chip{font-size:.94rem}
+  .roundGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+  .roundBox{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:9px 6px;text-align:center;font-size:.84rem;color:var(--muted);font-weight:700}
+  .roundBox .stepper{justify-content:center;gap:2px;margin-top:4px;color:var(--ink)} .roundBox .val{min-width:32px;font-size:1.35rem} .roundBox .stepBtn{background:var(--panel)}
+  .twoBtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{letter-spacing:0;text-transform:none;font-size:1.05rem;font-weight:700;text-align:left;padding:0 14px;height:54px}
+  .own{display:flex;gap:10px} .own .field{flex:1;min-width:0} .own button{flex:0 0 54px;height:54px;border-radius:16px;background:var(--amber);color:var(--amber-ink);font-size:1.5rem;font-weight:900}
+  .startDock{position:sticky;bottom:0;margin:18px -14px 0;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 26%);z-index:5} .startDock .startBtn{margin-top:0} .startDock .warn:empty{display:none} .startDock .warn{margin:0 0 8px}
+  .words{font-size:4.6rem;font-weight:900;line-height:1;color:var(--strong)} .passCard .sub{font-size:1.15rem;font-weight:800;color:var(--ink);margin:.2em 0 1em}
+  /* turno */
+  .turn{display:flex;flex-direction:column;min-height:calc(100dvh - 44px - env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .turn .catName{font-size:clamp(1.55rem,7.4vw,2.4rem);font-weight:900;line-height:1.15;text-align:center;overflow-wrap:break-word;text-wrap:balance;margin:.1em 0 .4em}
+  .ring{position:relative;width:min(168px,24dvh);aspect-ratio:1;margin:4px auto 10px}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)} .ring circle{fill:none;stroke-width:9} .ring .bgc{stroke:var(--panel2)} .ring .fg{stroke:var(--amber);stroke-linecap:round}
+  .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(5.2rem,12dvh);font-weight:900;font-variant-numeric:tabular-nums}
+  .ring.low .fg{stroke:var(--bad)} .ring.low b{color:var(--bad)}
+  .dots{display:flex;justify-content:center;gap:9px;margin:4px 0 14px} .dots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--amber);background:transparent} .dots i.on{background:var(--amber)}
+  .tap{flex:1;min-height:170px;width:100%;border-radius:28px;background:var(--amber);color:var(--amber-ink);font-weight:900;font-size:1.7rem;box-shadow:var(--shadow);line-height:1.25} .tap small{display:block;font-size:1rem;font-weight:700} .tap.hit{transform:scale(.985);filter:brightness(1.07)} .tap:disabled{opacity:.55;box-shadow:none}
+  .turn .ghostBtn{background:var(--panel)}
+  /* resultado */
+  .score1{text-align:center;padding:22px 16px} .score1 .n{font-size:6rem;font-weight:900;line-height:1;color:var(--strong)} .score1 .n.zero{color:var(--bad)} .score1 .t{font-weight:900;font-size:1.35rem} .score1 .c{color:var(--muted);margin-top:.5em;line-height:1.4}
+  .drinks{background:var(--panel2);border:2px solid var(--amber);border-radius:20px;padding:15px;text-align:center;font-weight:900;font-size:1.2rem;margin-top:12px;line-height:1.45}
+  .targetBtn{overflow-wrap:anywhere} .targetBtn.sel{background:var(--amber);color:var(--amber-ink)} .tEmoji{display:block;font-size:1.9rem;line-height:1.3}
+  table.score{font-size:.94rem} table.score th,table.score td{padding:10px 3px} table.score td:first-child{overflow-wrap:anywhere} table.score th{font-size:.7rem;letter-spacing:0}
+  .noVale{border-color:var(--bad);color:var(--bad)} .norm{background:var(--panel2);border-radius:14px;padding:12px 14px;margin-bottom:9px;font-weight:700;line-height:1.4;overflow-wrap:anywhere} .norm small{display:block;color:var(--muted)}
+  .emoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px} .emoGrid button{font-size:1.8rem;height:56px;border-radius:16px;background:var(--panel2)}
+  .pop{animation:pop .3s ease-out} @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}} @media (prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var CATS=[{"id":"animales","emoji":"🐾","name":"Animales y naturaleza","list":["Animales de granja","Animales de la selva","Animales marinos","Animales con cuernos","Animales que vuelan","Animales que ponen huevos","Animales con rayas o manchas","Animales más grandes que una persona","Animales más pequeños que una mano","Animales que dan miedo","Animales con cola larga","Animales nocturnos","Animales que viven en el frío","Animales del desierto","Animales con caparazón o concha","Animales que nadan","Animales que saltan","Animales que trepan","Animales con plumas","Animales venenosos","Animales que se comen","Animales de zoo","Animales de cuatro patas","Animales sin patas","Animales prehistóricos o extinguidos","Animales de África","Animales que viven en España","Animales de color negro","Animales de color blanco","Animales con bigotes","Animales de emoji","Animales con la letra R en el nombre","Animales de tres sílabas","Animales de dos sílabas","Animales que comen carne","Animales que solo comen plantas","Animales con pico","Animales que han salido en una peli infantil","Razas de perro","Mascotas que puedes tener en un piso","Nombres típicos de perro","Nombres típicos de gato","Insectos","Aves","Peces","Reptiles","Mamíferos","Marisco vivo o cocido","Sonidos de animales","Crías de animales","Flores","Árboles","Plantas que se tienen en casa","Hierbas aromáticas","Cosas que hay en un bosque","Cosas que hay en la playa","Cosas que hay en el fondo del mar","Cosas que hay en una montaña","Cosas que caen de los árboles","Cosas que se ven en el cielo","Fenómenos del tiempo","Desastres naturales","Piedras preciosas y minerales","Partes de una planta o un árbol","Partes del cuerpo de un animal que no tiene una persona","Cosas que hay en una granja","Cosas que huelen bien en la naturaleza","Cosas que te pueden picar","Sitios donde vive un animal"]},{"id":"comida","emoji":"🍕","name":"Comida y bebida","list":["Frutas","Frutas rojas o moradas","Frutas tropicales","Frutas con hueso","Frutas con pepitas","Verduras y hortalizas","Verduras verdes","Verduras que odian los niños","Legumbres","Frutos secos","Quesos","Embutidos","Carnes","Pescados que se comen","Mariscos","Especias","Salsas","Tipos de pasta","Tipos de pan","Sabores de helado","Sabores de yogur","Sabores de patatas de bolsa","Ingredientes de una pizza","Ingredientes de una hamburguesa","Ingredientes de una ensalada","Cosas que lleva un kebab","Ingredientes de una paella","Cosas que se le echan a una tortilla","Cosas que se comen con cuchara","Cosas que se comen con las manos","Cosas que se comen con palillos","Cosas que se fríen","Cosas que se hacen al horno","Cosas que se comen crudas","Cosas que se untan en el pan","Rellenos de bocadillo","Rellenos de croqueta","Tapas y pinchos","Raciones de bar","Postres","Tartas","Dulces de Navidad","Dulces de panadería","Chuches","Chocolatinas y barritas","Galletas","Cereales de desayuno","Cosas para desayunar","Cosas para merendar","Comida de cumpleaños infantil","Comida de Navidad","Comida de barbacoa","Comida italiana","Comida mexicana","Comida japonesa","Comida china","Comida americana","Comida vasca","Comida andaluza","Comida de cuchara","Sopas y cremas","Platos con huevo","Platos con arroz","Platos con patata","Platos con pollo","Platos con queso","Comidas picantes","Comidas amarillas","Comidas verdes","Comidas rojas","Comidas blancas","Comidas marrones","Comidas que huelen fuerte","Comidas que manchan","Comidas que engordan mucho","Comidas de dieta","Comida que se pide a domicilio","Cosas que hay siempre en la nevera","Cosas que hay en el congelador","Cosas en lata o en bote","Cosas que se le echan al café","Tipos de café","Infusiones y tés","Refrescos","Zumos","Bebidas sin alcohol","Bebidas con alcohol","Cócteles","Marcas de cerveza","Marcas de ginebra o de ron","Tipos de vino o de uva","Chupitos","Cosas que se mezclan en un cubata","Cosas que se cocinan en una olla","Formas de cocinar un alimento","Formas de cocinar un huevo","Cosas que se pelan antes de comer","Cosas que se comen en el cine","Comida de resaca","Comida de campamento","Utensilios de cocina","Electrodomésticos de cocina","Cadenas de comida rápida","Marcas de chocolate","Marcas de agua o de refresco","Sabores de chicle o caramelo"]},{"id":"mundo","emoji":"🌍","name":"Países y ciudades","list":["Países de Europa","Países de Asia","Países de África","Países de América","Países de Sudamérica","Países de Centroamérica y el Caribe","Países con playa","Países sin mar","Países que son islas","Países donde se habla español","Países donde se habla inglés","Países donde hace mucho calor","Países donde hace mucho frío","Países con rojo en la bandera","Países con verde en la bandera","Países con azul en la bandera","Países con estrellas en la bandera","Países con cinco letras","Países que acaban en A","Países que no acaban en A","Países que han ganado el Mundial de fútbol","Países que usan el euro","Países que van a Eurovisión","Países con rey o reina","Países que empiezan por A","Países que empiezan por B","Países que empiezan por C","Países que empiezan por E","Países que empiezan por G","Países que empiezan por I","Países que empiezan por M","Países que empiezan por N","Países que empiezan por P","Países que empiezan por S","Países que empiezan por T","Capitales de Europa","Capitales de América","Capitales de Asia","Capitales de África","Capitales del mundo","Ciudades de Italia","Ciudades de Francia","Ciudades de Portugal","Ciudades de Alemania","Ciudades del Reino Unido","Ciudades de Estados Unidos","Ciudades de México","Ciudades de Argentina o de Colombia","Ciudades de Japón o de China","Ciudades de Brasil o de Perú","Ciudades con playa","Ciudades con río famoso","Ciudades con metro","Ciudades que empiezan por B","Ciudades que empiezan por M","Ciudades que empiezan por L","Ciudades para ir de luna de miel","Ciudades para ir de fiesta","Estados de Estados Unidos","Islas del mundo","Ríos del mundo","Montañas y cordilleras","Mares y océanos","Monumentos del mundo","Museos del mundo","Idiomas","Monedas del mundo","Nacionalidades","Banderas con tres franjas","Equipaje para un viaje a la nieve","Cosas típicas de Italia","Cosas típicas de Francia","Cosas típicas de México","Cosas típicas de Japón","Cosas típicas de Estados Unidos","Cosas típicas de Inglaterra","Cosas típicas de Argentina","Cosas típicas de Alemania","Cosas típicas de Portugal","Compañías aéreas","Aeropuertos","Barrios famosos del mundo","Calles y plazas famosas del mundo"]},{"id":"espana","emoji":"🇪🇸","name":"España","list":["Provincias de España","Comunidades autónomas","Provincias de Andalucía","Provincias de Castilla y León","Ciudades con playa de España","Ciudades sin playa de España","Pueblos de Bizkaia","Pueblos de Gipuzkoa","Pueblos de Álava o de Navarra","Pueblos de Cantabria o de Asturias","Pueblos de Madrid","Pueblos de Cádiz o de Málaga","Pueblos de la Costa Brava","Pueblos de Alicante o de Valencia","Pueblos con nombre gracioso","Playas de España","Ríos de España","Islas de España","Montes y sierras de España","Monumentos de España","Barrios de Madrid","Barrios de Barcelona","Barrios de Bilbao","Barrios de Sevilla o de Valencia","Paradas de metro de Madrid","Paradas de metro de Bilbao","Fiestas populares de España","Bailes y músicas regionales","Platos típicos de España","Vinos y denominaciones de origen","Equipos de fútbol españoles","Equipos de baloncesto españoles","Estadios españoles","Futbolistas de la selección española","Entrenadores españoles","Ciclistas y motoristas españoles","Tenistas españoles","Actores españoles","Actrices españolas","Directores y pelis españolas","Series españolas","Pelis españolas","Humoristas españoles","Presentadores de la tele","Programas de la tele española","Concursos de la tele","Canales de televisión","Emisoras de radio","Periódicos y revistas","Youtubers y streamers españoles","Influencers españoles","Cantantes españoles","Cantantes españolas","Grupos de música españoles","Canciones del verano","Canciones que suenan en una boda","Representantes de España en Eurovisión","Políticos españoles","Presidentes de España","Reyes y reinas de España","Miembros de la familia real","Escritores españoles","Pintores españoles","Personajes históricos españoles","Famosos del corazón","Cocineros famosos","Toreros y folclóricas","Supermercados de España","Bancos","Compañías de móvil, luz o gas","Tiendas de ropa de España","Universidades de España","Refranes","Palabras en euskera","Palabras en catalán o en gallego","Palabras típicas de Andalucía","Tacos e insultos suaves","Expresiones de abuela","Apodos de gente de tu pueblo o ciudad","Cosas que solo pasan en España","Cosas que echa de menos un español fuera"]},{"id":"letra","emoji":"🔤","name":"Por letra","list":["Cosas que empiezan por A","Cosas que empiezan por B","Cosas que empiezan por C","Cosas que empiezan por D","Cosas que empiezan por F","Cosas que empiezan por G","Cosas que empiezan por H","Cosas que empiezan por J","Cosas que empiezan por L","Cosas que empiezan por M","Cosas que empiezan por P","Cosas que empiezan por R","Cosas que empiezan por S","Cosas que empiezan por T","Cosas que empiezan por V","Cosas que empiezan por Z","Animales que empiezan por C","Animales que empiezan por G","Animales que empiezan por L","Animales que empiezan por M","Animales que empiezan por P","Animales que empiezan por T","Animales que empiezan por A","Comidas que empiezan por A","Comidas que empiezan por C","Comidas que empiezan por M","Comidas que empiezan por P","Comidas que empiezan por S","Comidas que empiezan por T","Nombres de chica que empiezan por A","Nombres de chica que empiezan por M","Nombres de chica que empiezan por L","Nombres de chica que empiezan por C","Nombres de chica que empiezan por I","Nombres de chico que empiezan por J","Nombres de chico que empiezan por A","Nombres de chico que empiezan por M","Nombres de chico que empiezan por R","Nombres de chico que empiezan por P","Nombres de chico que empiezan por I","Verbos que empiezan por A","Verbos que empiezan por C","Verbos que empiezan por P","Verbos que empiezan por S","Verbos que empiezan por B","Adjetivos que empiezan por P","Adjetivos que empiezan por G","Adjetivos que empiezan por T","Famosos que empiezan por M","Famosos que empiezan por S","Famosos que empiezan por J","Marcas que empiezan por A","Marcas que empiezan por M","Marcas que empiezan por S","Profesiones que empiezan por C","Profesiones que empiezan por P","Profesiones que empiezan por A","Partes del cuerpo que empiezan por P","Partes del cuerpo que empiezan por C","Palabras que empiezan por CH","Palabras que empiezan por LL","Palabras que empiezan por EX","Palabras que empiezan por TRA","Palabras que empiezan por SUPER","Palabras que empiezan por DES","Palabras que empiezan y acaban por A","Palabras que acaban en ÓN","Palabras que acaban en AJE","Palabras que acaban en ISTA","Palabras que acaban en MENTE","Palabras que acaban en DAD","Palabras que acaban en UDO","Palabras que acaban en OTE","Palabras que acaban en ITO","Palabras que acaban en EZA","Palabras que acaban en ERO","Palabras que riman con corazón","Palabras que riman con amor","Palabras que riman con mesa","Palabras que riman con gato","Palabras que riman con casa","Palabras que riman con vino","Palabras que riman con fiesta","Palabras con X","Palabras con Ñ","Palabras con W o con K","Palabras con doble R","Palabras con H en medio","Palabras de tres letras","Palabras de cuatro letras","Palabras de una sola sílaba","Palabras de cinco sílabas o más","Palabras esdrújulas","Palabras sin la letra A","Palabras sin la letra E","Palabras que llevan las letras QU"]},{"id":"marcas","emoji":"🛍️","name":"Marcas y tiendas","list":["Marcas de coches","Marcas de coches de lujo","Marcas de coches alemanas","Marcas de coches japonesas","Modelos de coche","Marcas de motos","Marcas de ropa","Marcas de ropa deportiva","Marcas de ropa de lujo","Marcas de zapatillas","Marcas de vaqueros","Marcas de relojes","Marcas de gafas","Marcas de bolsos","Marcas de colonia o perfume","Marcas de maquillaje","Marcas de champú o gel","Marcas de pasta de dientes o desodorante","Marcas de móviles","Marcas de ordenadores","Marcas de electrodomésticos","Marcas de televisores","Marcas de videojuegos y consolas","Marcas de juguetes","Marcas de galletas o bollería","Marcas de yogures o de leche","Marcas de refrescos","Marcas de patatas y snacks","Marcas de helados","Marcas de café","Marcas de conservas o de pasta","Marcas de limpieza","Marcas de detergente o suavizante","Marcas de gasolineras","Marcas de tabaco","Marcas de whisky o vodka","Marcas de cerveza de España","Marcas de cerveza de fuera","Marcas con el logo rojo","Marcas con el logo azul","Marcas con el logo amarillo","Marcas con un animal en el logo","Marcas de Inditex y parecidas","Marcas italianas","Marcas americanas","Marcas españolas","Marcas de lujo","Marcas de deporte de montaña","Marcas de bicis","Marcas de material escolar","Marcas de muebles y decoración","Tiendas de un centro comercial","Tiendas donde comprar regalos","Tiendas de internet","Tiendas de electrónica","Tiendas de deporte","Tiendas de barrio","Secciones de un supermercado","Secciones de unos grandes almacenes","Eslóganes de anuncios","Anuncios míticos de la tele","Apps del móvil","Redes sociales","Plataformas para ver series y pelis","Páginas web que visitas","Empresas tecnológicas","Empresas de reparto o de transporte","Hoteles y webs de viajes","Franquicias de restaurantes","Cosas que compras en Ikea","Cosas que compras en un bazar","Cosas que compras en una farmacia","Cosas que compras en una ferretería","Cosas que compras en un estanco o quiosco","Cosas que compras en una gasolinera","Cosas que compras en una papelería"]},{"id":"deportes","emoji":"⚽","name":"Deportes","list":["Deportes","Deportes de pelota","Deportes de equipo","Deportes individuales","Deportes de invierno","Deportes de agua","Deportes de lucha","Deportes de motor","Deportes olímpicos","Deportes con raqueta o pala","Deportes de riesgo","Deportes que se hacen en la playa","Deportes sin pelota","Pruebas de atletismo","Deportes que se ven en la tele","Equipos de Primera División","Equipos de Segunda División","Equipos de la Premier League","Equipos de fútbol italianos","Equipos de fútbol alemanes o franceses","Equipos de fútbol de América","Equipos de fútbol que visten de rojo","Equipos de fútbol que visten de blanco o de azul","Equipos que han ganado la Champions","Equipos de la NBA","Futbolistas","Futbolistas del Real Madrid","Futbolistas del Barça","Futbolistas del Athletic","Futbolistas del Atlético","Futbolistas argentinos","Futbolistas brasileños","Futbolistas franceses","Futbolistas ingleses o alemanes","Futbolistas retirados","Futbolistas zurdos","Mujeres futbolistas","Porteros de fútbol","Defensas de fútbol","Delanteros de fútbol","Entrenadores de fútbol","Balones de Oro","Estadios de fútbol","Selecciones de fútbol","Posiciones de un equipo de fútbol","Jugadores de la NBA","Jugadores de baloncesto españoles","Tenistas","Pilotos de Fórmula 1","Equipos de Fórmula 1","Circuitos de carreras","Pilotos de motos","Ciclistas","Deportistas españoles","Mujeres deportistas","Deportistas retirados","Golfistas, boxeadores o luchadores","Torneos y competiciones deportivas","Material deportivo","Cosas que hay en un gimnasio","Ejercicios de gimnasio","Cosas que hay en un campo de fútbol","Cosas que se gritan en un campo de fútbol","Palabras del fútbol","Palabras del tenis o del pádel","Palabras del golf","Palabras del baloncesto","Ropa y complementos de deporte","Excusas para no ir al gimnasio","Excusas cuando pierde tu equipo","Posturas de yoga o estiramientos"]},{"id":"cine","emoji":"🎬","name":"Cine y series","list":["Pelis de Disney","Pelis de Pixar","Pelis de miedo","Pelis de amor","Pelis de risa","Pelis de acción","Pelis de guerra","Pelis de superhéroes","Pelis de ciencia ficción","Pelis de animales","Pelis de dibujos","Pelis de Navidad","Pelis de los 80 y los 90","Pelis que han ganado un Óscar","Pelis que te han hecho llorar","Pelis con más de dos partes","Pelis musicales","Pelis de una sola palabra en el título","Pelis basadas en un libro","Pelis de Marvel o de DC","Pelis de Leonardo DiCaprio o de Brad Pitt","Pelis de Tom Cruise o de Tom Hanks","Pelis de Steven Spielberg","Pelis de Quentin Tarantino o de Christopher Nolan","Series de Netflix","Series de risa","Series de dibujos","Series de médicos, policías o abogados","Series de cuando eras pequeño","Series que has visto enteras","Series de instituto","Series que todo el mundo recomienda","Dibujos animados de los 90 o los 2000","Superhéroes","Villanos","Princesas y heroínas de Disney","Animales de Disney","Personajes de Los Simpson","Personajes de Harry Potter","Personajes de Star Wars","Personajes de El señor de los anillos","Personajes de Juego de tronos","Personajes de Friends","Personajes de La que se avecina o Aquí no hay quien viva","Personajes de La casa de papel","Personajes de Stranger Things","Personajes de Toy Story","Personajes de Bob Esponja","Personajes de Shin Chan o Doraemon","Personajes de Dragon Ball","Personajes de Padre de familia","Personajes de El rey león","Personajes de Shrek","Personajes de Los Vengadores","Personajes de Batman","Personajes de cuentos infantiles","Personajes de anime","Personajes con capa","Actores de Hollywood","Actrices de Hollywood","Actores guapos","Actores de acción","Directores de cine","Robots, monstruos y extraterrestres de peli","Parejas de ficción","Géneros de películas","Oficios del cine","Realities y programas de talentos","Cosas que salen siempre en una peli de miedo","Cosas que salen siempre en una comedia romántica","Cosas que salen en una peli del Oeste","Cosas que salen en una peli de piratas","Cosas que salen en una peli de espías","Frases míticas de películas","Objetos mágicos o famosos de películas"]},{"id":"musica","emoji":"🎵","name":"Música","list":["Instrumentos musicales","Instrumentos de viento","Instrumentos de cuerda","Instrumentos de percusión","Instrumentos de una orquesta","Estilos de música","Estilos de baile","Cantantes de reguetón","Cantantes de pop","Cantantes de rap o trap","Cantantes latinos","Cantantes en inglés","Cantantes que solo usan un nombre","Cantantes que ya han muerto","Cantantes de los 80 o los 90","Mujeres cantantes","DJs","Grupos de rock","Grupos de pop","Grupos de chicos o de chicas","Grupos de los 80 o los 90","Grupos en inglés","Grupos con un número o un color en el nombre","Canciones de Shakira","Canciones de Bad Bunny","Canciones de Rosalía","Canciones de Quevedo o de Aitana","Canciones de Estopa","Canciones de El Canto del Loco o de Melendi","Canciones de La Oreja de Van Gogh","Canciones de Queen","Canciones de Michael Jackson o de Madonna","Canciones de los Beatles","Canciones de Taylor Swift","Canciones de ABBA","Canciones de Beyoncé o de Rihanna","Canciones de amor","Canciones de desamor","Canciones de fiesta","Canciones de reguetón antiguo","Canciones infantiles","Canciones de Navidad","Canciones de Disney","Canciones de karaoke","Canciones con un nombre propio en el título","Canciones con la palabra amor","Canciones con baile propio","Canciones de Eurovisión","Canciones en inglés que todos conocen","Canciones que ponen en las verbenas","Canciones que se cantan en el fútbol","Canciones de una sola palabra en el título","Festivales de música","Cosas que hay en un concierto","Compositores de música clásica","Musicales de teatro","Cosas para escuchar música","Palabras que salen en todas las canciones de reguetón","Palabras que salen en todas las canciones de amor","Discotecas y salas de conciertos","Partes de una guitarra o de un piano","Notas musicales"]},{"id":"famosos","emoji":"⭐","name":"Famosos e historia","list":["Famosos rubios","Famosos calvos","Famosos con barba","Famosos con gafas","Famosos muy altos","Famosos bajitos","Famosos que te caen mal","Famosos que invitarías a cenar","Famosos con hijos famosos","Famosos que ya han muerto","Famosos de más de 70 años","Famosos de menos de 30 años","Famosos multimillonarios","Famosos argentinos o colombianos","Famosos ingleses","Famosos americanos","Famosos italianos o franceses","Famosos vascos","Famosos andaluces","Famosos catalanes","Famosos madrileños","Famosos que han ido a la cárcel","Famosos conocidos por un apodo","Famosos que se llaman Antonio o Javier","Famosas que se llaman María o Ana","Famosos con apellido de cosa o animal","Parejas de famosos","Exparejas de famosos","Modelos","Presidentes de Estados Unidos","Presidentes y líderes del mundo","Reyes, reinas y emperadores","Papas y santos","Dictadores y villanos de la historia","Exploradores y conquistadores","Científicos e inventores","Pintores","Escritores","Filósofos","Mujeres importantes de la historia","Personajes de la Biblia","Dioses griegos o romanos","Personajes de la mitología","Personajes de la Antigua Roma o Egipto","Astronautas, aviadores o piratas","Guerras y batallas","Inventos importantes","Pueblos y civilizaciones antiguas","Acontecimientos del siglo XX","Acontecimientos del siglo XXI","Años importantes de la historia","Cuadros y esculturas famosas","Libros famosos","Libros que se leen en el colegio","Obras de teatro o cuentos clásicos","Magos, payasos y humoristas","Famosos que salen en un photocall","Disfraces de personajes famosos"]},{"id":"casa","emoji":"🏠","name":"Casa y objetos","list":["Muebles","Cosas que hay en la cocina","Cosas que hay en el baño","Cosas que hay en el salón","Cosas que hay en el dormitorio","Cosas que hay en el garaje o trastero","Cosas que hay en un jardín","Cosas que hay debajo de la cama","Cosas que hay en una mesilla de noche","Cosas que hay en un cajón de la cocina","Cosas que hay en un armario","Cosas que hay en un bolso","Cosas que hay en un neceser","Cosas que hay en una maleta","Cosas que hay en una mochila","Cosas que hay en un coche","Cosas que hay en una guantera","Cosas que hay encima de una mesa","Cosas que hay colgadas en la pared","Electrodomésticos","Herramientas","Productos de limpieza","Tareas de la casa","Partes de una casa","Partes de un coche","Partes de una bici","Prendas de ropa","Ropa de invierno","Ropa de verano","Ropa interior y pijamas","Tipos de zapatos","Complementos y joyas","Cosas que se ponen en la cabeza","Cosas que se ponen en los pies","Cosas que llevas en los bolsillos","Cosas que se enchufan","Cosas que van con pilas","Cosas que se cuelgan","Cosas que se doblan","Cosas que se rompen fácilmente","Cosas que se pierden siempre","Cosas que se abren","Cosas que se cierran con llave","Cosas que se encienden","Cosas que cortan","Cosas que pinchan","Cosas que pesan mucho","Cosas que flotan","Cosas que queman","Cosas que están frías","Cosas que hacen ruido","Cosas que huelen mal","Cosas que huelen bien","Cosas que brillan","Cosas que se inflan","Cosas que giran","Cosas que tienen ruedas","Cosas que tienen botones","Cosas que tienen agujeros","Cosas que tienen patas","Cosas que tienen números","Cosas que tienen tapa","Cosas que tienen pelo","Cosas que tienen cristal","Cosas de color amarillo","Cosas de color rojo","Cosas de color azul","Cosas de color verde","Cosas de color blanco","Cosas de color negro","Cosas de color rosa","Cosas de color naranja","Cosas redondas","Cosas cuadradas","Cosas blandas","Cosas pegajosas","Cosas transparentes","Cosas de madera","Cosas de plástico","Cosas de metal","Cosas de papel","Cosas de cristal","Cosas de cuero o de tela","Cosas más pequeñas que un dedo","Cosas más grandes que un autobús","Cosas que cuestan menos de un euro","Cosas que cuestan más de mil euros","Cosas que se regalan","Cosas que se prestan y no vuelven","Cosas que usan las abuelas","Cosas que usa un bebé","Cosas que ya nadie usa","Medios de transporte","Materiales","Tipos de bolsa, caja o recipiente"]},{"id":"trabajo","emoji":"💼","name":"Trabajo y cole","list":["Profesiones","Profesiones con uniforme","Profesiones peligrosas","Profesiones en las que se madruga","Profesiones de noche","Profesiones en las que se gana mucho","Profesiones en las que se trabaja de pie","Profesiones que no existían hace 30 años","Profesiones que ya no existen","Profesiones de un hospital","Profesiones de la construcción","Profesiones de la hostelería","Profesiones con herramientas","Profesiones con animales","Profesiones que quieren ser los niños","Profesiones que acaban en ISTA","Profesiones que acaban en OR o en ERO","Cargos de una empresa","Cosas que hay en una oficina","Cosas que se dicen en una reunión","Cosas que se dicen en una entrevista de trabajo","Cosas que pones en un currículum","Excusas para no ir a trabajar","Excusas para no haber hecho los deberes","Asignaturas del colegio","Carreras universitarias","Cosas que hay en un aula","Cosas que hay en un estuche","Cosas que hay en un patio de colegio","Cosas que se hacen en el recreo","Cosas que se decían en el colegio","Cosas que dice un profesor","Formas de copiar en un examen","Cosas que hay en un hospital","Cosas que hay en una comisaría o en una cárcel","Cosas que hay en una obra","Cosas que hay en una peluquería","Cosas que hay en un hotel","Cosas que hay en un aeropuerto","Cosas que hay en un avión","Cosas que hay en un barco","Cosas que hay en un restaurante","Cosas que hay en una iglesia","Cosas que hay en un circo o en una feria","Cosas que usa un médico","Cosas que usa un bombero","Cosas que usa un camarero","Cosas que usa un albañil o un pintor","Cosas que usa un cocinero","Cosas que usa un ladrón","Cosas que usa un mago","Cosas que usa un granjero","Cosas que usa un astronauta","Cosas que dice un camarero","Cosas que dice un taxista","Cosas que dice un político","Cosas que dice un médico","Cosas que dice un jefe","Palabras de abogados o de juicios","Palabras de informática","Palabras en inglés que se usan en el trabajo"]},{"id":"ciencia","emoji":"🧠","name":"Cultura y ciencia","list":["Planetas y cuerpos del sistema solar","Elementos químicos","Metales","Gases","Huesos del cuerpo","Órganos del cuerpo","Músculos del cuerpo","Vitaminas, minerales y nutrientes","Enfermedades","Medicinas y pastillas","Especialidades médicas","Figuras geométricas","Palabras de matemáticas","Unidades de medida","Aparatos para medir algo","Números que son múltiplos de 7","Números que son múltiplos de 6","Números impares del 50 al 100","Números primos","Números en inglés mayores que 20","Números en euskera","Números en francés o en italiano","Colores","Colores en inglés","Colores poco comunes","Animales en inglés","Comidas en inglés","Verbos en inglés","Verbos irregulares en inglés","Ropa en inglés","Partes del cuerpo en inglés","Palabras en francés","Palabras en italiano","Palabras en alemán","Palabras en portugués","Palabras japonesas que usamos","Maneras de decir hola en otros idiomas","Maneras de decir gracias en otros idiomas","Meses del año sin seguir el orden","Meses de 31 días","Signos del zodiaco","Letras griegas","Letras que valen como número romano","Estados de ánimo","Virtudes","Defectos","Miedos y fobias","Religiones y creencias","Tipos de energía o combustible","Partes de un ordenador","Partes de un libro o de un periódico","Tipos de libro","Tipos de triángulos, ángulos y líneas","Tipos de edificio","Estilos artísticos y épocas","Sinónimos de dinero","Sinónimos de tonto","Sinónimos de guapo","Sinónimos de borracho","Sinónimos de grande","Sinónimos de cansado o dormido","Sinónimos de pegar o golpe","Palabras relacionadas con el espacio","Palabras relacionadas con el mar","Palabras relacionadas con la guerra","Palabras relacionadas con el dinero","Palabras relacionadas con el tiempo","Palabras relacionadas con la muerte","Colectivos y grupos, como rebaño o manada","Signos de puntuación y símbolos del teclado"]},{"id":"personas","emoji":"🧍","name":"Nombres y personas","list":["Nombres de chico","Nombres de chica","Nombres vascos de chico","Nombres vascos de chica","Nombres catalanes o gallegos","Nombres de abuelo","Nombres de abuela","Nombres de pijo","Nombres de bebé de moda","Nombres compuestos","Nombres de tres o cuatro letras","Nombres muy largos","Nombres feos","Nombres en inglés","Nombres italianos o franceses","Nombres que valen para chico y para chica","Nombres de flor o de piedra preciosa","Nombres bíblicos","Nombres de gente que está en esta habitación","Nombres de exparejas de los que jugáis","Nombres de tus profesores","Apellidos","Apellidos vascos","Apellidos vascos que empiezan por E o por A","Apellidos catalanes","Apellidos gallegos","Apellidos que acaban en EZ","Apellidos que son una cosa o un animal","Apellidos ingleses","Apellidos italianos","Apellidos de futbolistas","Apellidos de tus compañeros de clase","Partes del cuerpo","Partes de la cara","Partes del cuerpo que van de dos en dos","Partes del cuerpo por debajo de la cintura","Partes del cuerpo de menos de cinco letras","Miembros de la familia","Peinados y cortes de pelo","Rasgos físicos de una persona","Adjetivos para describir a alguien del grupo","Manías de la gente","Cosas que hacen los pijos","Cosas que hacen los abuelos","Cosas que hacen los bebés","Cosas que hacen los adolescentes","Cosas que hacen las madres","Cosas que hacen los padres","Cosas que hacen los cuñados","Cosas que dice una madre","Cosas que dice un padre","Cosas que dice un niño pequeño","Apodos cariñosos","Tribus urbanas","Cosas que haces al levantarte","Cosas que haces antes de dormir","Cosas que haces en el baño","Cosas que haces cuando estás solo en casa","Cosas que haces en un ascensor","Cosas que haces con el móvil","Cosas que haces con las manos","Cosas que haces con la boca","Cosas que haces con los pies"]},{"id":"juegos","emoji":"🎮","name":"Juegos y tecnología","list":["Juegos de mesa","Juegos de cartas","Juegos de beber","Juegos de patio","Juegos de feria o de casino","Juegos de móvil","Videojuegos","Videojuegos de deportes o de coches","Videojuegos de disparos","Videojuegos antiguos","Videojuegos de Nintendo","Videojuegos de PlayStation","Consolas","Pokémon","Pokémon de la primera generación","Pokémon de tipo fuego","Pokémon de tipo agua","Personajes de Mario","Personajes de videojuegos","Cosas que hay en Minecraft","Cartas del Clash Royale","Lugares, equipos o cartas del Monopoly","Cartas de la baraja española","Piezas y palabras del ajedrez","Juguetes de cuando eras pequeño","Juguetes para bebés","Cosas que hay en un parque infantil","Cosas que hay en un salón recreativo","Atracciones de feria","Parques de atracciones y acuáticos","Hobbies y aficiones","Manualidades","Juegos para jugar en un coche","Juegos para jugar en la playa","Memes famosos","Emojis de caras","Emojis que más usas","Emojis de comida","Cosas que se hacen en Instagram","Cosas que se hacen con una inteligencia artificial","Cosas que hay en un perfil de Tinder","Aplicaciones que gastan mucha batería","Contraseñas típicas","Aparatos electrónicos","Cables, mandos y accesorios","Inventos que harían falta","Superpoderes","Armas de videojuego","Cosas coleccionables","Trucos de magia o de circo"]},{"id":"fiesta","emoji":"🎉","name":"Fiesta y vida social","list":["Cosas que hay en una discoteca","Cosas que hay en un bar","Cosas que hay en una boda","Cosas que hay en un cumpleaños","Cosas que hay en una despedida de soltero","Cosas que hay en Nochevieja","Cosas que hay en Navidad","Cosas que hay en Halloween","Cosas que hay en Carnaval","Cosas que hay en un camping","Cosas que hay en una piscina","Cosas que hay en un festival","Cosas que hay en un bar de pueblo","Cosas que llevas a un botellón","Cosas que llevas a la playa","Cosas que llevas a la piscina","Cosas que llevas al monte","Cosas que llevas a esquiar","Cosas que llevas a una isla desierta","Cosas que se celebran","Cosas que se dicen al brindar","Cosas que se dicen en una boda","Cosas que se dicen en un funeral","Cosas que se dicen por teléfono","Cosas que se dicen al despedirse","Cosas que se dicen para ligar","Cosas que se dicen para cortar con alguien","Cosas que se dicen cuando vas borracho","Cosas que se dicen el día después de una fiesta","Cosas que te pasan en una noche de fiesta","Cosas que pierdes en una noche de fiesta","Cosas que se hacen en una primera cita","Cosas que se hacen un domingo","Cosas que se hacen en vacaciones","Cosas que se hacen en un pueblo en verano","Cosas que se hacen con lluvia","Cosas que se hacen en pareja","Cosas que se hacen con amigos","Sitios donde se liga","Sitios para una primera cita","Sitios para ir de vacaciones con amigos","Sitios donde hay que estar en silencio","Sitios donde siempre hay cola","Sitios donde se pasa frío","Sitios donde se baila","Sitios donde se puede dormir","Bares y restaurantes de tu ciudad","Discotecas de tu ciudad","Calles y plazas de tu ciudad","Disfraces","Disfraces fáciles de última hora","Regalos de boda","Regalos de cumpleaños","Regalos malos","Regalos del amigo invisible","Planes para un sábado","Planes gratis","Planes con lluvia","Propósitos de Año Nuevo","Normas de una casa rural","Temas para una comida familiar","Temas de los que no hablar en una cena","Remedios para la resaca","Remedios para el hipo"]},{"id":"locas","emoji":"😂","name":"Locas y absurdas","list":["Excusas para llegar tarde","Excusas para no quedar","Excusas para irte de una cena","Excusas para no contestar un mensaje","Excusas para no devolver dinero","Excusas para no fregar","Mentiras que dice todo el mundo","Mentiras piadosas","Cosas que no se pueden comprar","Cosas que no le dirías a tu suegra","Cosas que no harías por un millón de euros","Cosas que no meterías en la lavadora","Cosas que no meterías en un microondas","Cosas que no llevarías a una boda","Cosas que no quieres encontrar en tu cama","Cosas que no quieres encontrar en la sopa","Cosas que no quieres oír en un avión","Cosas que no quieres oír en un quirófano","Cosas que no quieres oír de tu pareja","Cosas que no harías delante de tu jefe","Cosas que no se tiran por el váter","Cosas que dan vergüenza","Cosas que dan asco","Cosas que dan miedo","Cosas que dan sueño","Cosas que dan rabia","Cosas que dan pereza","Cosas que dan risa","Cosas que dan calor","Cosas que duran poco","Cosas que duran demasiado","Cosas que siempre se hacen mal","Cosas que se hacen a escondidas","Cosas que se hacen con los ojos cerrados","Cosas que se hacen sentado","Cosas que se hacen tumbado","Cosas que se hacen una sola vez en la vida","Cosas que harías si te tocara la lotería","Cosas que harías si fueras invisible","Cosas que harías el último día de tu vida","Cosas que harías con un clon tuyo","Cosas que salvarías en un incendio","Cosas que le pedirías a un genio","Cosas que le preguntarías a tu yo del futuro","Cosas que te despiertan por la noche","Cosas que te hacen perder el tiempo","Cosas que te quitan las ganas de ligar","Cosas que te arruinan el día","Cosas que te arreglan el día","Cosas que te pillan siempre sin batería","Cosas que gritarías en medio del campo","Cosas que puedes meter en una caja de zapatos","Cosas que puedes lanzar","Cosas que puedes morder","Cosas que puedes contar","Cosas que puedes romper sin querer","Cosas que caben en un puño","Cosas que se pueden usar como arma","Cosas que se pueden usar como sombrero","Cosas que siempre faltan en una casa","Cosas que mejoran con el tiempo","Cosas que empeoran con el tiempo","Cosas que tardan mucho","Cosas que nadie sabe hacer bien","Cosas que todo el mundo finge que le gustan","Cosas que hacen los perros y también las personas","Cosas que haría un gato si fuera presidente","Cosas que pasan en un ascensor","Cosas que pasan en una peluquería","Cosas que llevaría un extraterrestre de recuerdo","Nombres para un grupo de música","Nombres para un grupo de WhatsApp","Nombres para un bar","Nombres para un barco","Nombres para un equipo de fútbol sala","Títulos para la peli de tu vida","Maneras de decir que no","Maneras de decir que alguien ha muerto","Maneras de decir que tienes hambre","Maneras de ir al baño sin decirlo","Maneras de saludar","Maneras de dormirse","Maneras de hacer reír a alguien","Maneras de gastar dinero","Maneras de ganar dinero","Maneras de molestar a un vecino","Ruidos que hace una persona","Ruidos que se oyen por la noche","Supersticiones","Bromas para gastar a un amigo","Motivos para llorar","Motivos para pelearse con un hermano","Motivos para llamar a la policía","Leyes que pondrías si mandaras"]},{"id":"picante","emoji":"🌶️","name":"Picantes","list":["Sinónimos de ligar","Sinónimos de sexo","Sinónimos de pecho o de culo","Posturas del Kamasutra","Partes del cuerpo que gustan","Partes del cuerpo donde dar un beso","Sitios raros para hacerlo","Sitios para dar un beso","Tipos de beso","Cosas que hay en un sex shop","Cosas que hay en la mesilla de alguien que liga mucho","Cosas que se dicen en la cama","Cosas que no se dicen en la cama","Cosas que se hacen desnudo","Cosas que se pueden lamer","Cosas que cortan el rollo","Cosas que ponen a la gente","Cosas que se envían a las dos de la mañana","Cosas que haces para llamar la atención de alguien","Frases malas para ligar","Frases de alguien que quiere volver con su ex","Excusas para no acostarte con alguien","Excusas para subir a casa de alguien","Excusas para irte por la mañana","Famosos con los que tendrías un lío","Famosas con las que tendrías un lío","Famosos conocidos por ligar mucho","Canciones para hacerlo","Pelis o series subidas de tono","Prendas sexis","Profesiones que dan morbo","Disfraces sexis","Señales de que le gustas a alguien","Señales de que te están poniendo los cuernos","Señales de una mala cita","Motivos para dejar a alguien","Motivos para bloquear a un ex","Defectos que perdonarías en la cama","Mentiras que se dicen para ligar","Cosas que se hacen después de hacerlo","Métodos anticonceptivos","Apodos para tu parte favorita","Cosas que contarías solo con dos copas","Fantasías típicas"]}];
+</script>
+<script>
+"use strict";
+/* ============ Utilidades ============ */
+var EMOJIS=["🦊","🦁","🐵","🐶","🐻","🐱","🐮","🐷","🐔","🦉","🐹","🐯","🦀","🐝","🦔","🐼","🦄","🐸","🤠","😎","👽","🤖","🔥","⭐"];
+var MAXP=16, app=document.getElementById("app");
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function el(id){return document.getElementById(id)}
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function store(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function pl(n,s){return n+" "+s+(n===1?"":"s")}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
+var AC=null;
+function beep(freq,dur,delay){
+  if(!SET.sound) return;
+  try{
+    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state!=="running") AC.resume();
+    var t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
+    o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+function buzz(ms){if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+
+/* ============ Ajustes ============ */
+var PRESETS=[["Estándar",[3,4,5,6,6,5,4,3]],["Corta",[3,4,5,4]],["Larga",[3,3,4,4,5,5,6,6,5,5,4,4,3,3]],["Fácil",[3,3,3,3,3,3]],["Bestia",[5,6,7,7,6,5]]];
+var IDEAS=["Prohibido decir nombres propios","Se bebe con la mano izquierda","Prohibido decir «sí» y «no»","Hay que pedir permiso para beber","Prohibido señalar con el dedo","Quien diga «beber», bebe","Hay que brindar antes de cada trago","Prohibido tocar el móvil si no es tu turno","Hay que hablar de usted","Quien se ría durante un turno, bebe","Prohibido cruzar los brazos","Hay que hablar con acento hasta el próximo turno","Prohibido decir tacos","Todos aplauden cuando alguien para el reloj","El que pregunte la hora, bebe"];
+function defaults(){return {mode:"ebrio",rounds:PRESETS[0][1].slice(),secs:10,read:2,wild:1,rotate:false,rankEach:true,tragos:true,zero:1,send:true,sendS:8,sendL:6,streak:2,sound:true,off:{picante:1},own:[]}}
+var SET=defaults();
+var LP=[["Jugador 1","🦊"],["Jugador 2","🦁"],["Jugador 3","🐵"]].map(function(x){return {name:x[0],emoji:x[1],soft:false}});
+var G=null, UI={open:{},warn:"",target:null,norm:"",lock:0};
+(function(){
+  var s=load("cdr-set"), d=defaults();
+  if(s){
+    Object.keys(d).forEach(function(k){ if(typeof s[k]===typeof d[k] && s[k]!==null) SET[k]=s[k]; });
+    SET.rounds=Array.isArray(SET.rounds)?SET.rounds.map(function(n){return clamp(Math.round(+n)||3,1,10)}).slice(0,20):d.rounds; if(!SET.rounds.length) SET.rounds=d.rounds;
+    SET.own=Array.isArray(SET.own)?SET.own.map(String):[];
+  }
+  var p=load("cdr-players"); if(Array.isArray(p)&&p.length>=2) LP=p.slice(0,MAXP).map(function(x){return {name:String(x.name||"").slice(0,18),emoji:EMOJIS.indexOf(x.emoji)>=0?x.emoji:"🦊",soft:!!x.soft}});
+  var g=load("cdr-game"); if(g&&g.players&&g.set&&g.v===1){ if(g.phase==="read"||g.phase==="play") g.phase="pass"; UI.saved=g; }
+})();
+function saveSet(){store("cdr-set",SET);store("cdr-players",LP)}
+function saveGame(){store("cdr-game",G&&G.phase!=="end"?G:null)}
+
+/* ============ Partida ============ */
+function pool(set){
+  var a=[]; CATS.forEach(function(c){ if(!set.off[c.id]) c.list.forEach(function(t){a.push({e:c.emoji,t:t})}) });
+  if(!set.off.own) set.own.forEach(function(t){a.push({e:"✏️",t:t})});
+  return a;
+}
+function newCat(){ /* totalmente al azar, sin repetir hasta que salgan todas */
+  var all=pool(G.set), used=load("cdr-used")||[], seen={}; used.forEach(function(t){seen[t]=1});
+  var free=all.filter(function(c){return !seen[c.t] && !(G.cat&&G.cat.t===c.t)});
+  if(!free.length){ var now={}; all.forEach(function(c){now[c.t]=1}); used=used.filter(function(t){return !now[t]}); free=all.filter(function(c){return all.length<2 || !(G.cat&&G.cat.t===c.t)}); }
+  G.cat=pick(free); used.push(G.cat.t); store("cdr-used",used);
+}
+function newGame(){
+  G={v:1,set:JSON.parse(JSON.stringify(SET)),r:0,t:0,phase:"pass",cat:null,norms:[],played:0,
+    players:LP.map(function(p,i){return {id:i,name:p.name.trim()||"Jugador "+(i+1),emoji:p.emoji,soft:p.soft,pts:0,tr:0,ch:0,sent:0,zeros:0,best:-1,bestCat:"",streak:0,wild:0}})};
+  UI.saved=null; saveGame();
+}
+function ebrio(){return G.set.mode==="ebrio"}
+function need(){return G.set.rounds[G.r]}
+function cur(){var n=G.players.length;return G.players[(G.t+(G.set.rotate?G.r:0))%n]}
+function startTurn(){ newCat(); G.phase="read"; G.said=0; T.start(G.set.read*1000); }
+/* qué pasa con la puntuación del turno */
+function outcome(){
+  var L=G.last, s=G.set, p=cur(), o={pts:L.void?0:L.pts,tragos:0,shots:0,send:false,norm:false};
+  if(!ebrio()) return o;
+  if(o.pts===0){ o.shots=s.zero; return o; }
+  if(s.tragos) o.tragos=Math.max(0,s.secs-o.pts);
+  o.send = s.send && o.pts>=(need()<=4?s.sendS:s.sendL);
+  o.norm = o.send && s.streak>0 && p.streak+1>=s.streak;
+  return o;
+}
+function commit(){
+  var o=outcome(), p=cur();
+  p.pts+=o.pts; p.tr+=o.tragos; p.ch+=o.shots; if(o.pts===0) p.zeros++;
+  if(o.pts>p.best){p.best=o.pts;p.bestCat=G.cat.t+" ("+need()+" palabras)"}
+  if(o.send){ var q=G.players[UI.target]; q.ch++; p.sent++; }
+  p.streak=o.norm?0:(o.send?p.streak+1:0);
+  if(o.norm) G.norms.push({by:p.id,t:UI.norm.trim()||"Norma dicha en voz alta"});
+  G.played++; G.last=null; UI.target=null; UI.norm="";
+  G.t++;
+  if(G.t>=G.players.length){ G.t=0; G.r++; G.phase=G.r>=G.set.rounds.length?"end":(G.set.rankEach?"rank":"pass"); }
+  else G.phase="pass";
+  if(G.phase==="end") fanfare();
+  saveGame();
+}
+function fanfare(){[523,659,784,1047].forEach(function(f,i){beep(f,.25,i*.13)})}
+
+/* ============ Reloj ============ */
+var T={end:0,raf:0,shown:-1,
+  start:function(ms){cancelAnimationFrame(T.raf);T.total=ms;T.end=performance.now()+ms;T.shown=-1;render();T.loop()},
+  left:function(){return Math.max(0,T.end-performance.now())},
+  stop:function(){cancelAnimationFrame(T.raf)},
+  loop:function(){
+    if(!G||(G.phase!=="read"&&G.phase!=="play")) return;
+    var l=T.left(), n=Math.ceil(l/1000);
+    if(G.phase==="read"){
+      if(l<=0){ G.phase="play"; beep(880,.18); T.start(G.set.secs*1000); return; }
+    } else {
+      if(l<=0){ finish(0,true); return; }
+      if(n!==T.shown){ if(T.shown>=0) beep(n<=3?740:440,.07); T.shown=n; el("num").textContent=n; el("ring").classList.toggle("low",n<=3); }
+      el("fg").style.strokeDashoffset=(1-l/T.total)*100;
+    }
+    T.raf=requestAnimationFrame(T.loop);
+  }};
+function finish(pts,timeout){
+  T.stop(); G.last={pts:pts,timeout:timeout,void:false,said:G.said}; G.phase="res"; UI.target=null; UI.norm=""; UI.lock=performance.now()+600;
+  if(timeout){beep(220,.5);buzz(400)} else {beep(784,.12);beep(1047,.25,.12);buzz([40,40,80])}
+  saveGame(); render();
+}
+function tap(){
+  if(!G||G.phase!=="play") return;
+  var l=T.left(); if(l<=0) return;
+  G.said++; buzz(25);
+  if(G.said>=need()){ finish(Math.ceil(l/1000),false); return; }
+  beep(620,.06); paintDots();
+  var b=el("tap"); b.classList.add("hit"); setTimeout(function(){b.classList.remove("hit")},90);
+}
+function paintDots(){
+  el("dots").innerHTML=dots(); var k=need()-G.said; el("rest").textContent=k===1?"¡Última!":"Faltan "+k;
+}
+function dots(){var h="";for(var i=0;i<need();i++)h+='<i class="'+(i<G.said?"on":"")+'"></i>';return h}
+document.addEventListener("visibilitychange",function(){ /* si se apaga la pantalla a mitad de turno, el turno se repite */
+  if(document.hidden&&G&&(G.phase==="read"||G.phase==="play")){ T.stop(); G.phase="pass"; UI.note="El turno se ha cortado. Te sale una categoría nueva."; saveGame(); render(); }
+});
+
+/* ============ Pantallas ============ */
+function who(p){return p.emoji+" "+esc(p.name)+(p.soft&&ebrio()?" 🧃":"")}
+function sw(k,b,t){return '<div class="setRow"><div class="txt"><b>'+b+'</b><span>'+t+'</span></div><button class="sw'+(SET[k]?" on":"")+'" role="switch" aria-checked="'+!!SET[k]+'" aria-label="'+b+'" data-on="sw" data-k="'+k+'"><i></i></button></div>'}
+var LIM={secs:[5,60],read:[0,5],wild:[0,5],zero:[0,3],sendS:[1,60],sendL:[1,60],streak:[0,5]};
+function lim(k){return (k==="sendS"||k==="sendL")?[1,SET.secs]:LIM[k]}
+function st(k,b,t,f){
+  var v=SET[k],L=lim(k);
+  return '<div class="setRow"><div class="txt"><b>'+b+'</b><span>'+t+'</span></div><div class="stepper">'+
+   '<button class="stepBtn" aria-label="Menos: '+b+'" data-on="st" data-k="'+k+'" data-d="-1"'+(v<=L[0]?" disabled":"")+'>−</button><div class="val">'+(f?f(v):v)+'</div>'+
+   '<button class="stepBtn" aria-label="Más: '+b+'" data-on="st" data-k="'+k+'" data-d="1"'+(v>=L[1]?" disabled":"")+'>+</button></div></div>';
+}
+function fold(id,t,sub,body){return '<details class="rules" data-fold="'+id+'"'+(UI.open[id]?" open":"")+'><summary>'+t+(sub?'<small>'+sub+'</small>':'')+'</summary><div class="in">'+body+'</div></details>'}
+var onoff=function(v){return v||"No"};
+function home(){
+  var eb=SET.mode==="ebrio", n=pool(SET).length, groups=CATS.filter(function(c){return !SET.off[c.id]}).length;
+  var h='<h1 class="logo">CANDE <span class="q">D-RUSH</span></h1><p class="tagline">Dilo todo antes de que llegue a cero. ⏱️</p>';
+  if(UI.saved) h+='<div class="panel"><b>Tienes una partida a medias</b><div class="muted">Ronda '+(UI.saved.r+1)+' de '+UI.saved.set.rounds.length+' · '+UI.saved.players.map(function(p){return p.emoji}).join(" ")+'</div><button class="bigBtn" style="margin-top:12px" data-on="resume">Continuar partida</button></div>';
+  h+='<h2 class="sec">Modo de juego</h2><div class="modeRow">'+[["ebrio","🍻","Ebrio","Cada segundo que gastas se bebe."],["sobrio","🧃","Sobrio","Solo puntos, sin beber."]].map(function(m){
+    return '<button class="modeCard'+(SET.mode===m[0]?" on":"")+'" aria-pressed="'+(SET.mode===m[0])+'" data-on="mode" data-k="'+m[0]+'"><div class="big">'+m[1]+'</div><div class="name">'+m[2]+'</div><div class="desc">'+m[3]+'</div></button>'}).join("")+'</div>';
+  h+='<h2 class="sec">Jugadores <span class="hint">de 2 a '+MAXP+'</span></h2><div class="panel">';
+  LP.forEach(function(p,i){
+    h+='<div class="playerRow"><button class="emojiBtn" aria-label="Cambiar emoji" data-on="emo" data-i="'+i+'">'+p.emoji+'</button><input data-player="'+i+'" maxlength="18" aria-label="Nombre del jugador '+(i+1)+'" placeholder="Nombre" value="'+esc(p.name)+'">'+
+      (eb?'<button class="delBtn" aria-pressed="'+p.soft+'" aria-label="'+(p.soft?"Bebe sin alcohol":"Bebe con alcohol")+'" data-on="soft" data-i="'+i+'">'+(p.soft?"🧃":"🍺")+'</button>':'')+
+      (LP.length>2?'<button class="delBtn" aria-label="Quitar jugador" data-on="del" data-i="'+i+'">✕</button>':'')+'</div>';
+  });
+  if(LP.length<MAXP) h+='<button class="addBtn" data-on="addP">+ Añadir jugador</button>';
+  if(eb) h+='<p class="note" style="font-size:.88rem">Toca 🍺 para que alguien beba sin alcohol 🧃.</p>';
+  h+='</div><h2 class="sec">Ajustes</h2>';
+  h+=fold("r","🔢 Rondas y palabras",SET.rounds.length+(SET.rounds.length===1?" ronda: ":" rondas: ")+SET.rounds.join("-"),
+    '<div class="chips two">'+PRESETS.map(function(p,i){return '<button class="chip'+(p[1].join()===SET.rounds.join()?" on":"")+'" data-on="preset" data-i="'+i+'">'+p[0]+'</button>'}).join("")+'</div><div class="roundGrid">'+
+    SET.rounds.map(function(n,i){return '<div class="roundBox">Ronda '+(i+1)+'<div class="stepper"><button class="stepBtn" aria-label="Menos palabras en la ronda '+(i+1)+'" data-on="rw" data-i="'+i+'" data-d="-1"'+(n<=1?" disabled":"")+'>−</button><div class="val">'+n+'</div><button class="stepBtn" aria-label="Más palabras en la ronda '+(i+1)+'" data-on="rw" data-i="'+i+'" data-d="1"'+(n>=10?" disabled":"")+'>+</button></div></div>'}).join("")+
+    '</div><div class="twoBtn"><button class="ghostBtn" data-on="rDel"'+(SET.rounds.length<2?" disabled":"")+'>− Ronda</button><button class="ghostBtn" data-on="rAdd"'+(SET.rounds.length>19?" disabled":"")+'>+ Ronda</button></div>');
+  h+=fold("t","⏱️ Tiempo y turnos",SET.secs+" segundos · "+(SET.wild?pl(SET.wild,"comodín").replace("comodíns","comodines"):"sin comodín"),
+    st("secs","Cuenta atrás","Segundos por turno.")+st("read","Tiempo para leer","Segundos con la categoría a la vista antes de que arranque el reloj.",onoff)+st("wild","Comodines","Cambios de categoría por jugador en toda la partida.",onoff)+
+    sw("rotate","Cambiar quién empieza","Cada ronda empieza el siguiente jugador.")+sw("rankEach","Clasificación en cada ronda","Se enseña al acabar cada ronda.")+sw("sound","Sonido","Pitidos de la cuenta atrás."));
+  h+=fold("c","🎲 Categorías",n+" categorías de "+groups+" tipos",
+    '<div class="twoBtn" style="margin-bottom:12px"><button class="ghostBtn" style="margin:0" data-on="allC" data-k="1">Todas</button><button class="ghostBtn" style="margin:0" data-on="allC" data-k="">Ninguna</button></div><div class="chips">'+
+    CATS.map(function(c){var on=!SET.off[c.id];return '<button class="chip '+(on?"on":"off")+'" aria-pressed="'+on+'" data-on="cat" data-k="'+c.id+'">'+c.emoji+" "+c.name+'</button>'}).join("")+'</div>'+
+    '<h2 class="sec">Tus categorías</h2><form class="own" data-form="own"><input class="field" id="ownTxt" maxlength="60" aria-label="Categoría nueva" placeholder="Ej.: Cosas que dice Cande"><button aria-label="Añadir categoría">+</button></form>'+
+    (SET.own.length?'<div class="chips" style="margin-top:12px">'+SET.own.map(function(t,i){return '<button class="chip on" aria-label="Quitar '+esc(t)+'" data-on="ownDel" data-i="'+i+'">✏️ '+esc(t)+' ✕</button>'}).join("")+'</div>':''));
+  if(eb) h+=fold("e","🍻 Modo Ebrio","Tragos, chupitos y normas",
+    sw("tragos","Tragos por segundo gastado",SET.secs+" menos tu puntuación.")+st("zero","Chupitos si llegas a cero","También si no vale una palabra.",onoff)+sw("send","Mandar chupito","Si vas muy rápido, eliges quién bebe.")+
+    (SET.send?st("sendS","Mandar con 4 palabras o menos","Puntos que hacen falta.",function(v){return v+"+"})+st("sendL","Mandar con 5 palabras o más","Puntos que hacen falta.",function(v){return v+"+"})+
+    st("streak","Racha para inventar norma","Rondas seguidas mandando chupito.",onoff):""));
+  h+=fold("h","📖 Cómo se juega","",'<ul><li>Coge el móvil cuando te toque y pulsa <b>¡Vamos!</b> Te sale una categoría al azar.</li><li>Di en voz alta las palabras que pide la ronda y <b>toca la pantalla por cada una</b>. El reloj se para solo en la última.</li><li>Los segundos que queden son tus puntos. Si llega a cero, 0 puntos.</li><li>Si el grupo no acepta una palabra, pulsad <b>No vale</b>: 0 puntos.</li><li>El <b>comodín</b> cambia la categoría y reinicia el reloj.</li><li>En el modo Ebrio bebes tantos tragos como segundos gastes. A cero, solo chupito.</li><li>Si vas muy rápido mandas un chupito, y si lo haces en rondas seguidas te inventas una norma para todos.</li></ul>')+
+    '<button class="ghostBtn" data-on="reset">Volver a los ajustes de siempre</button>';
+  h+='<div class="startDock"><div class="warn" role="alert">'+esc(UI.warn)+'</div><button class="startBtn" data-on="start">⚡ ¡A jugar!</button></div>';
+  return h;
+}
+function bar(){return '<div class="topbar"><div class="pill">Ronda '+(G.r+1)+' de '+G.set.rounds.length+'</div>'+(G.norms.length?'<button class="pill" data-on="norms">📜 '+pl(G.norms.length,"norma")+'</button>':'')+'<button class="pill" aria-label="Opciones de la partida" data-on="menu">☰</button></div>'}
+function passS(){
+  var p=cur(); 
+  return bar()+(UI.note?'<div class="drinks" style="margin:0 0 12px;font-size:1rem">'+UI.note+'</div>':'')+'<div class="panel passCard pop"><p>Pásale el móvil a</p><div class="emoji">'+p.emoji+'</div><div class="who">'+esc(p.name)+(p.soft&&ebrio()?" 🧃":"")+'</div><div class="words">'+need()+'</div><div class="sub">'+(need()===1?"palabra":"palabras")+' en '+G.set.secs+' segundos</div><p>Toca la pantalla por cada palabra que digas.</p></div><button class="bigBtn" data-on="go">⚡ ¡Vamos!</button>';
+}
+function turnS(){
+  var p=cur(), play=G.phase==="play", w=G.set.wild-p.wild, n=need();
+  return '<div class="turn"><div class="topbar"><div class="pill">'+who(p)+'</div><div class="pill">'+pl(n,"palabra")+'</div></div><div class="center" style="font-size:2.2rem">'+G.cat.e+'</div><div class="catName">'+esc(G.cat.t)+'</div>'+
+    '<div class="ring" id="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bgc" cx="50" cy="50" r="44"/><circle class="fg" id="fg" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg><b id="num">'+G.set.secs+'</b></div>'+
+    '<div class="dots" id="dots">'+dots()+'</div><button class="tap" id="tap"'+(play?"":" disabled")+'>'+(play?'TOCA<small>una vez por palabra · <span id="rest">Faltan '+n+'</span></small>':'Lee la categoría…')+'</button>'+
+    (w>0?'<button class="ghostBtn" data-on="wild">🃏 Comodín: otra categoría'+(w>1?" ("+w+")":"")+'</button>':'')+'</div>';
+}
+function resS(){
+  var p=cur(), L=G.last, o=outcome(), h=bar();
+  var t=L.void?"No vale":L.timeout?"¡Se acabó el tiempo!":pl(o.pts,"punto").replace(/^\d+ /,"");
+  h+='<div class="panel score1 pop"><div class="t">'+who(p)+'</div><div class="n'+(o.pts?"":" zero")+'">'+o.pts+'</div><div class="t">'+t+'</div><div class="c">'+G.cat.e+" "+esc(G.cat.t)+'<br>'+(L.timeout?"Dijo "+L.said+" de "+need():pl(need(),"palabra"))+'</div></div>';
+  if(ebrio()){
+    if(o.shots) h+='<div class="drinks">🥃 '+esc(p.name)+' bebe '+pl(o.shots,"chupito")+'</div>';
+    else if(o.tragos) h+='<div class="drinks">🍺 '+esc(p.name)+' bebe '+pl(o.tragos,"trago")+'</div>';
+    else if(G.set.tragos&&o.pts) h+='<div class="drinks">😇 '+esc(p.name)+' no bebe</div>';
+    if(o.send) h+='<div class="rewardBox"><h3>🥃 ¿A quién mandas un chupito?</h3><div class="targetGrid">'+G.players.filter(function(q){return q!==p}).map(function(q){return '<button class="targetBtn'+(UI.target===q.id?" sel":"")+'" aria-pressed="'+(UI.target===q.id)+'" data-on="tgt" data-i="'+q.id+'"><span class="tEmoji">'+q.emoji+'</span>'+esc(q.name)+(q.soft?" 🧃":"")+'</button>'}).join("")+'</div></div>';
+    if(o.norm) h+='<div class="rewardBox"><h3>🔥 ¡Racha! Inventa una norma</h3><input class="field" id="normTxt" maxlength="90" aria-label="Norma nueva" placeholder="Escríbela o dila en voz alta" value="'+esc(UI.norm)+'"><button class="ghostBtn" data-on="idea">🎲 Dame una idea</button></div>';
+  }
+  h+='<button class="bigBtn" data-on="next"'+(o.send&&UI.target===null?" disabled":"")+'>'+(o.send&&UI.target===null?"Elige a quién":"Siguiente")+'</button>';
+  if(!L.timeout) h+='<button class="ghostBtn'+(L.void?"":" noVale")+'" data-on="void">'+(L.void?"↩ Al final sí vale":"❌ No vale")+'</button>';
+  return h;
+}
+function sorted(){return G.players.slice().sort(function(a,b){return b.pts-a.pts})}
+function pos(p){return G.players.filter(function(q){return q.pts>p.pts}).length+1}
+function table(){
+  var e=ebrio();
+  return '<div class="panel"><table class="score"><thead><tr><th>Jugador</th><th>Puntos</th>'+(e?'<th>Tragos</th><th>Chupitos</th><th>Mandados</th>':'<th>A cero</th>')+'</tr></thead><tbody>'+
+    sorted().map(function(p){return '<tr><td>'+pos(p)+'. '+who(p)+'</td><td><b>'+p.pts+'</b></td>'+(e?'<td>'+p.tr+'</td><td>'+p.ch+'</td><td>'+p.sent+'</td>':'<td>'+p.zeros+'</td>')+'</tr>'}).join("")+'</tbody></table></div>';
+}
+function normList(){return G.norms.map(function(n){return '<div class="norm">'+esc(n.t)+'<small>de '+who(G.players[n.by])+'</small></div>'}).join("")}
+function rankS(){
+  var n=need();
+  return '<h1 class="logo" style="font-size:2rem">Ronda '+G.r+'</h1><p class="tagline">Clasificación</p>'+table()+(G.norms.length?'<h2 class="sec">📜 Normas</h2>'+normList():'')+'<button class="bigBtn" data-on="nextR">Ronda '+(G.r+1)+': '+pl(n,"palabra")+'</button><button class="ghostBtn" data-on="menu">Opciones</button>';
+}
+function endS(){
+  var s=sorted(), win=s.filter(function(p){return p.pts===s[0].pts}), h='<h1 class="logo">🏁 <span class="q">FIN</span></h1><p class="tagline">'+(ebrio()?"Que nadie conduzca. 🚕":"¡Vaya velocidad!")+'</p>';
+  h+='<div class="panel score1 pop" style="border:2px solid var(--good)"><div style="font-size:3.4rem">🏆</div><div class="t">'+win.map(who).join(" y ")+'</div><div class="c">'+(win.length>1?"Empate a ":"Gana con ")+pl(s[0].pts,"punto")+'</div></div>';
+  h+='<h2 class="sec">Clasificación</h2>'+table();
+  var b=[], top=function(k,f){var m=Math.max.apply(null,G.players.map(function(p){return p[k]}));if(m>0)b.push(f(G.players.filter(function(p){return p[k]===m}).map(who).join(", "),m))};
+  var bp=s.slice().sort(function(a,c){return c.best-a.best})[0]; if(bp.best>0) b.push("⚡ Turno más rápido: "+who(bp)+", "+bp.best+" en «"+esc(bp.bestCat)+"»");
+  top("zeros",function(w,m){return "💀 Más veces a cero: "+w+" ("+m+")"});
+  if(ebrio()){ top("tr",function(w,m){return "🍺 Más tragos: "+w+" ("+m+")"}); top("sent",function(w,m){return "😈 Más chupitos mandados: "+w+" ("+m+")"}); }
+  if(b.length) h+='<h2 class="sec">Premios</h2>'+b.map(function(x){return '<div class="norm">'+x+'</div>'}).join("");
+  if(G.norms.length) h+='<h2 class="sec">📜 Normas</h2>'+normList();
+  return h+'<button class="bigBtn" data-on="start">🔁 Revancha</button><button class="ghostBtn" data-on="home">Menú principal</button>';
+}
+var lastKey="";
+function render(){
+  var y=window.scrollY, key=G?G.phase+G.r+"."+G.t+(G.cat?G.cat.t:""):"home", f=document.activeElement&&document.activeElement.id;
+  app.innerHTML=G?{pass:passS,read:turnS,play:turnS,res:resS,rank:rankS,end:endS}[G.phase]():home();
+  if(key===lastKey){ app.querySelectorAll(".pop").forEach(function(n){n.classList.remove("pop")}); window.scrollTo(0,y); if(f&&el(f)) el(f).focus({preventScroll:true}); } else { closeSheet(); window.scrollTo(0,0); }
+  lastKey=key;
+}
+function closeSheet(){var o=el("overlay");if(o)o.remove()}
+function sheet(h){closeSheet();var d=document.createElement("div");d.className="overlay";d.id="overlay";d.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+h+'<button class="ghostBtn" data-on="close">Cerrar</button></div>';document.body.appendChild(d)}
+
+/* ============ Acciones ============ */
+var A={
+  mode:function(d){SET.mode=d.k},
+  addP:function(){var used=LP.map(function(p){return p.emoji});LP.push({name:"Jugador "+(LP.length+1),emoji:EMOJIS.filter(function(e){return used.indexOf(e)<0})[0]||"⭐",soft:false})},
+  del:function(d){LP.splice(d.i,1)}, soft:function(d){LP[d.i].soft=!LP[d.i].soft},
+  emo:function(d){sheet('<h3>Elige emoji</h3><div class="emoGrid">'+EMOJIS.map(function(e){return '<button data-on="emoSet" data-i="'+d.i+'" data-k="'+e+'">'+e+'</button>'}).join("")+'</div>');return 1},
+  emoSet:function(d){LP[d.i].emoji=d.k;closeSheet()},
+  sw:function(d){SET[d.k]=!SET[d.k]},
+  st:function(d){
+    var L=lim(d.k), step=d.k==="secs"&&(SET.secs+ +d.d>20||SET.secs>20&&+d.d>0)?5:1; SET[d.k]=clamp(SET[d.k]+d.d*step,L[0],L[1]);
+    if(d.k==="secs"){ SET.sendS=Math.max(1,Math.round(SET.secs*.8)); SET.sendL=Math.max(1,Math.round(SET.secs*.6)); }
+  },
+  preset:function(d){SET.rounds=PRESETS[d.i][1].slice()},
+  rw:function(d){SET.rounds[d.i]=clamp(SET.rounds[d.i]+ +d.d,1,10)},
+  rAdd:function(){SET.rounds.push(SET.rounds[SET.rounds.length-1])}, rDel:function(){SET.rounds.pop()},
+  cat:function(d){if(SET.off[d.k])delete SET.off[d.k];else SET.off[d.k]=1},
+  allC:function(d){SET.off={};if(!d.k)CATS.forEach(function(c){SET.off[c.id]=1})},
+  ownDel:function(d){SET.own.splice(d.i,1)},
+  reset:function(){sheet('<h3>¿Volver a los ajustes de siempre?</h3><p class="muted">Se mantienen los jugadores y tus categorías.</p><button class="bigBtn" data-on="resetOk">Sí, volver</button>');return 1},
+  resetOk:function(){var o=SET.own;SET=defaults();SET.own=o;closeSheet()},
+  start:function(){
+    if(!pool(SET).length){UI.warn="Elige al menos un tipo de categoría.";UI.open.c=true;return}
+    UI.warn="";newGame();
+  },
+  resume:function(){G=UI.saved;UI.saved=null},
+  go:function(){UI.note="";beep(660,.08);startTurn();return 1},
+  wild:function(){var p=cur();if(p.wild>=G.set.wild)return 1;p.wild++;startTurn();return 1},
+  tgt:function(d){UI.target=+d.i}, void:function(){G.last.void=!G.last.void;UI.target=null},
+  idea:function(){var o=UI.norm;do{UI.norm=pick(IDEAS)}while(UI.norm===o)},
+  next:function(){commit()}, nextR:function(){G.phase="pass"},
+  norms:function(){sheet('<h3>📜 Normas</h3>'+normList());return 1},
+  menu:function(){sheet('<h3>Opciones</h3>'+(G.played?table():'')+'<button class="ghostBtn" data-on="sndG">'+(SET.sound?"🔊 Quitar sonido":"🔇 Poner sonido")+'</button><button class="ghostBtn" data-on="home">⏸️ Menú principal (se guarda)</button><button class="ghostBtn noVale" data-on="quit">🏁 Terminar partida</button>');return 1},
+  sndG:function(){SET.sound=!SET.sound;closeSheet()},
+  quit:function(){sheet('<h3>¿Terminar la partida?</h3><p class="muted">'+(G.played?"Verás la clasificación con lo jugado hasta ahora.":"Aún no ha jugado nadie, así que volverás al menú.")+'</p><button class="bigBtn" data-on="quitOk">Sí, terminar</button>');return 1},
+  quitOk:function(){if(G.played){G.phase="end"}else G=null;store("cdr-game",null)},
+  home:function(){T.stop();if(G&&G.phase!=="end")UI.saved=G;G=null},
+  close:function(){closeSheet();return 1}
+};
+document.addEventListener("click",function(e){
+  if(e.target.id==="overlay"){closeSheet();return}
+  var b=e.target.closest("[data-on]"); if(!b||b.disabled) return;
+  if(G&&G.phase==="res"&&performance.now()<UI.lock) return; /* evita toques de más al parar el reloj */
+  if(A[b.dataset.on](b.dataset)) return;
+  saveSet(); if(G) saveGame(); if(!G||b.dataset.on!=="wild") render();
+});
+document.addEventListener("pointerdown",function(e){ if(e.target.closest("#tap")){ e.preventDefault(); tap(); } });
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape") closeSheet();
+  if((e.key===" "||e.key==="Enter")&&G&&G.phase==="play"&&!e.repeat&&!(e.target.dataset&&e.target.dataset.on)){e.preventDefault();tap()}
+});
+document.addEventListener("input",function(e){
+  var i=e.target.dataset.player; if(i!==undefined){LP[i].name=e.target.value;saveSet()}
+  if(e.target.id==="normTxt") UI.norm=e.target.value;
+});
+document.addEventListener("focusin",function(e){ if(e.target.dataset.player!==undefined&&/^Jugador \d+$/.test(e.target.value)) e.target.select(); });
+document.addEventListener("toggle",function(e){ if(e.target.dataset&&e.target.dataset.fold) UI.open[e.target.dataset.fold]=e.target.open; },true);
+document.addEventListener("submit",function(e){
+  e.preventDefault(); var t=el("ownTxt").value.trim(); if(!t) return;
+  if(SET.own.indexOf(t)<0) SET.own.push(t); saveSet(); render(); el("ownTxt").focus();
+});
+render();
+</script>
+</body>
+</html>
